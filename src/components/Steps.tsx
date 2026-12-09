@@ -21,15 +21,16 @@ export default function Steps() {
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true }); // the phone address bar sliding away must not restart the pin
     const el = root.current!;
     const q = <T extends Element = HTMLElement>(s: string) => gsap.utils.toArray<T>(s, el);
 
-    // The street scene is drawn from one number; on a phone it rests on its final frame (van parked, parcel at the door).
+    // The street scene is drawn from one number; without motion it rests on its final frame (van parked, parcel at the door).
     const scene = el.querySelector<SVGSVGElement>(".map")!;
     drawDelivery(scene, 1);
 
     const mm = gsap.matchMedia();
-    mm.add("(min-width: 861px) and (prefers-reduced-motion: no-preference)", () => {
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
       const steps = q(".step");
       gsap.set(steps, { autoAlpha: 0 });
       gsap.set(steps[0], { autoAlpha: 1 });

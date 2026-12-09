@@ -109,12 +109,23 @@ footer b{color:var(--paper);font:800 22px var(--font-display)}footer .legal{flex
 @media (max-width:860px){
   .top nav a:not(.btn){display:none}
   .hero{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:92px;gap:8px}.scene{min-height:380px;margin:0 calc(var(--gutter)*-1)}.stage{inset:-4% -8%}
-  .scrollcue{display:none}
   .strips{flex-direction:column;height:auto}.strip{flex:none;height:92px}.strip.open{height:340px}
   .strip-label{writing-mode:horizontal-tb;rotate:none;left:22px;bottom:auto;top:50%;translate:0 -50%;font-size:21px}.strip.open .strip-label{opacity:0}
-  .steps{min-height:0;padding:72px var(--gutter)}.steplist{gap:60px}.step{grid-area:auto;grid-template-columns:minmax(0,1fr);gap:22px}.step .num{font-size:72px}.vis{height:auto;min-height:250px;padding:16px}.bar,.cursor{display:none}.pgrid{gap:8px}.bubble{font-size:15px}
-  .why{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.why>div{padding:22px 18px}.why .num{margin-bottom:20px;font-size:34px}
+    .why{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.why>div{padding:22px 18px}.why .num{margin-bottom:20px;font-size:34px}
   .who{grid-template-columns:minmax(0,1fr)}.buzz{order:-1;justify-self:end;width:110px}
   .apply{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Phones play the same pinned scroll story as the laptop, sized to one screen. */
+@media (max-width:860px){
+  .steps{padding:84px var(--gutter) 30px}.steps h2{font-size:25px}.steplist{margin-top:14px}
+  .step{grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}.step-text{gap:8px}.step .num{font-size:54px}.step p{font-size:20px}
+  .vis{height:min(38svh,320px);padding:12px;border-radius:20px}.pgrid{gap:8px}.pcard{aspect-ratio:4/3}.bubble{font-size:14px;padding:9px 13px 10px}.chat{gap:8px}.receipt{padding:16px 18px;border-radius:16px}.ledger li{padding:11px 0;font-size:15px}
+  .bar{margin-top:16px}.scrollcue{top:calc(100svh - 70px);bottom:auto;left:50%;margin-left:-13px}
+}
+/* Without motion there is no pin: the four steps are a plain list, on every screen size. */
+@media (prefers-reduced-motion:reduce){
+  .steps{min-height:0;padding:72px var(--gutter)}.steplist{gap:60px}.step{grid-area:auto;grid-template-columns:minmax(0,1fr);gap:22px}.step .num{font-size:72px}
+  .vis{height:auto;min-height:250px;padding:16px}.bar,.cursor{display:none}
 }
 @media (prefers-reduced-motion:reduce){.scrollcue i{animation:none}.strip,.strip img{transition:none}}
