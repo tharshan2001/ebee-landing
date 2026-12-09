@@ -3,7 +3,7 @@ import Reveal from "./Reveal";
 
 export default function Why() {
   return (
-    <section className="block alt" id="why">
+    <section className="block dark" id="why">
       <Reveal className="head">
         <p className="eyebrow">Why Ebee</p>
         <h2>Every order is recorded, from our hands to yours.</h2>

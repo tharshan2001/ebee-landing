@@ -22,8 +22,8 @@ export default function Home() {
         <Hero />
         <Categories />
         <Steps />
-        <Why />
         <Who />
+        <Why />
         <Agent />
       </main>
       <footer>

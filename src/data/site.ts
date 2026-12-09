@@ -9,12 +9,15 @@ export const CATALOGUE = "https://catalog.ebee.lk/catalog";
 export const productsOver: number = picks.productsOver;
 export const img = (id: string) => `/products/${id}.webp`;
 
-export type Piece = { id: string; name: string };
+export type Piece = { id: string; name: string; model?: "washer" | "fridge" | "tv" | "cookware" | "pump" | "drill" };
 const P = picks.categories;
 const H = picks.hero;
 
-// Products floating in the hero scene.
-export const HERO_PIECES: Piece[] = [P.appliances, P.kitchen, P.tools, H[0], H[4], P.home];
+// Products floating in the hero scene, each with its 3D model.
+export const HERO_PIECES: Piece[] = [
+  { ...P.appliances, model: "washer" }, { ...P.kitchen, model: "cookware" }, { ...P.tools, model: "pump" },
+  { ...H[0], model: "tv" }, { ...H[4], model: "drill" }, { ...H[1], model: "fridge" },
+];
 
 export const CATEGORIES = [
   { key: "kitchen", title: "Kitchen", text: text("group_2"), piece: P.kitchen },
