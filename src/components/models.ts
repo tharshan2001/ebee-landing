@@ -114,8 +114,8 @@ function washer() {
 
 function fridge() {
   const g = new THREE.Group();
-  const door = phys("#0c1a3d", { roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.06 });
-  const body = phys("#09142e", { roughness: 0.45, clearcoat: 0.3 });
+  const door = phys("#1E2329", { roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.06 });
+  const body = phys("#161a1f", { roughness: 0.45, clearcoat: 0.3 });
   const dark = phys("#070b14", { roughness: 0.6 });
   const chrome = steel("#eef1f3", 0.14);
   const W = 0.86, H = 1.9, D = 0.78, lift = 0.07;
@@ -141,7 +141,7 @@ function fridge() {
   for (const y of [split + 0.14, split - 0.14, lift + 0.22, H - 0.12]) g.add(at(cyl(0.03, 0.03, 0.025, hinge, 20), W / 2 - 0.03, y, D / 2 + 0.04));
   // Bottom vent grille and brand label.
   for (let i = 0; i < 8; i++) g.add(at(rbox(0.5, 0.008, 0.01, dark, 0.003, 1), 0, lift + 0.025 + i * 0.016, D / 2 + 0.04));
-  g.add(at(label("INNOVEX", 0.2, 0.04, "#aebbd6", null, "700 70px sans-serif"), 0.2, split - 0.07, D / 2 + 0.04));
+  g.add(at(label("INNOVEX", 0.2, 0.04, "#E0E3E8", null, "700 70px sans-serif"), 0.2, split - 0.07, D / 2 + 0.04));
   return g;
 }
 

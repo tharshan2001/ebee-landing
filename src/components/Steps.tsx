@@ -101,7 +101,7 @@ export default function Steps() {
                   </div>
                 ))}
               </div>
-              <svg className="cursor" width="30" height="30" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2 4 7-3 1.5-4-7-5 4z" fill="#fff" stroke="#102a3f" strokeWidth="1.4" strokeLinejoin="round" /></svg>
+              <svg className="cursor" width="30" height="30" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2 4 7-3 1.5-4-7-5 4z" fill="#E0E3E8" stroke="#1E2329" strokeWidth="1.4" strokeLinejoin="round" /></svg>
             </div>
           </div>
           {/* 2. Confirm */}
@@ -132,7 +132,7 @@ export default function Steps() {
                 <ul className="ledger">
                   {["Photo of the items", "Your signature", "Payment recorded"].map((t) => (
                     <li key={t}>
-                      <svg className="tick" width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#ffc61a" /><path d="M7 13.5l4 4 8-9" fill="none" stroke="#102a3f" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="30" /></svg>
+                      <svg className="tick" width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#FDC101" /><path d="M7 13.5l4 4 8-9" fill="none" stroke="#1E2329" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="30" /></svg>
                       {t}
                     </li>
                   ))}

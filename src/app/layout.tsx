@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   icons: { icon: "/mark.png", apple: "/logo-512.png" },
   openGraph: { title: "Ebee · Household retail in Sri Lanka", images: ["/share.jpg"] },
 };
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#E0E3E8" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
