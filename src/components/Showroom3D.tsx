@@ -30,7 +30,7 @@ function studio() {
   return env;
 }
 
-// Real 3D products, lit by a soft studio environment. They sway with the pointer and rise with the scroll.
+// Real 3D products, lit by a soft studio environment. They drift gently, rise with the scroll, and the one under the cursor grows.
 export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onReady: () => void }) {
   const host = useRef<HTMLDivElement>(null);
 
@@ -68,7 +68,7 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
     sx.fillStyle = g; sx.fillRect(0, 0, 128, 128);
     const shadowTex = new THREE.CanvasTexture(sc);
 
-    const items: { group: THREE.Group; lift: THREE.Group; base: { x: number; y: number; z: number }; ry: number; phase: number; t: number; px: number; hot: number }[] = [];
+    const items: { group: THREE.Group; lift: THREE.Group; base: { x: number; y: number; z: number }; ry: number; phase: number; t: number; hot: number }[] = [];
     let cancelled = false, built = 0;
     const total = Math.min(pieces.length, SLOTS.length);
 
@@ -101,7 +101,7 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
         }
         group.position.set(s.x, s.y, s.z);
         world.add(group);
-        items.push({ group, lift, base: { x: s.x, y: s.y, z: s.z }, ry: s.ry, phase: i * 1.7, t: 0, px: 0, hot: 0 });
+        items.push({ group, lift, base: { x: s.x, y: s.y, z: s.z }, ry: s.ry, phase: i * 1.7, t: 0, hot: 0 });
         if (!still) {
           gsap.from(group.position, { y: s.y - 3, z: s.z - 5, duration: 1.6, delay: 0.14 * i, ease: "power3.out" });
           gsap.from(group.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 1.4, delay: 0.14 * i, ease: "back.out(1.4)" });
@@ -121,8 +121,7 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
     const ro = new ResizeObserver(() => { size(); if (still) render(); });
     ro.observe(el);
 
-    const pointer = { x: 0, y: 0 }, eased = { x: 0, y: 0 };
-    // Which product is under the cursor. Only the product itself counts, not its floor shadow.
+        // Which product is under the cursor. Only the product itself counts, not its floor shadow.
     const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
     let hovered: (typeof items)[number] | null = null;
     const pick = (cx: number, cy: number) => {
@@ -136,7 +135,7 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
       }
       hovered = best;
     };
-    const onMove = (e: PointerEvent) => { pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; pick(e.clientX, e.clientY); };
+    const onMove = (e: PointerEvent) => pick(e.clientX, e.clientY);
     if (!still) addEventListener("pointermove", onMove, { passive: true });
 
     function render() {
@@ -150,19 +149,17 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
       raf = requestAnimationFrame(tick);
       if (!visible) return;
       const t = clock.getElapsedTime();
-      eased.x += (pointer.x - eased.x) * 0.06; eased.y += (pointer.y - eased.y) * 0.06;
       const scroll = Math.min(scrollY / innerHeight, 1.2);
       camera.position.y = 1.9 - scroll * 1.2;
-      world.rotation.y = eased.x * 0.18;
       const dt = Math.min(t - last, 0.05); last = t;
       for (const it of items) {
         // The product under the cursor holds still and grows; the others keep drifting.
         const on = it === hovered;
         it.hot += ((on ? 1 : 0) - it.hot) * 0.14;
-        if (!on) { it.t += dt; it.px += (eased.x - it.px) * 0.08 * (1 - it.hot); }
+        if (!on) it.t += dt;
         it.lift.scale.setScalar(1 + it.hot * 0.22);
-        it.group.rotation.y = it.ry + Math.sin(it.t * 0.45 + it.phase) * 0.45 + it.px * 0.5;
-        it.group.position.x = it.base.x + eased.x * 0.3 * (it.base.z + 2.5);
+        it.group.rotation.y = it.ry + Math.sin(it.t * 0.45 + it.phase) * 0.45;
+        it.group.position.x = it.base.x;
         it.group.position.y += (it.base.y + Math.sin(t * 0.7 + it.phase) * 0.08 - scroll * it.base.z * 0.5 - it.group.position.y) * 0.1;
       }
       render();
