@@ -68,7 +68,7 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
     sx.fillStyle = g; sx.fillRect(0, 0, 128, 128);
     const shadowTex = new THREE.CanvasTexture(sc);
 
-    const items: { group: THREE.Group; base: { x: number; y: number; z: number }; ry: number; phase: number }[] = [];
+    const items: { group: THREE.Group; lift: THREE.Group; base: { x: number; y: number; z: number }; ry: number; phase: number; t: number; px: number; hot: number }[] = [];
     let cancelled = false, built = 0;
     const total = Math.min(pieces.length, SLOTS.length);
 
@@ -79,7 +79,9 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
         if (cancelled) return;
         const holder = fit(model, s.size);
         const group = new THREE.Group();
-        group.add(holder);
+        const lift = new THREE.Group(); // scaled on hover, so the entrance tween on the group is left alone
+        lift.add(holder);
+        group.add(lift);
         const shadow = new THREE.Mesh(
           new THREE.PlaneGeometry(s.size * 1.5, s.size * 1.1),
           new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
@@ -87,9 +89,19 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
         shadow.rotation.x = -Math.PI / 2;
         shadow.position.y = 0.005;
         group.add(shadow);
+        // The pump sits low and dark on its base, so it gets a wider, deeper shadow with a tight dark core.
+        if (piece.model === "pump") {
+          shadow.scale.set(1.5, 1.5, 1);
+          for (const [k, y] of [[0.95, 0.007], [0.65, 0.009]] as const) {
+            const core = shadow.clone();
+            core.scale.set(k, k * 0.8, 1);
+            core.position.y = y;
+            group.add(core);
+          }
+        }
         group.position.set(s.x, s.y, s.z);
         world.add(group);
-        items.push({ group, base: { x: s.x, y: s.y, z: s.z }, ry: s.ry, phase: i * 1.7 });
+        items.push({ group, lift, base: { x: s.x, y: s.y, z: s.z }, ry: s.ry, phase: i * 1.7, t: 0, px: 0, hot: 0 });
         if (!still) {
           gsap.from(group.position, { y: s.y - 3, z: s.z - 5, duration: 1.6, delay: 0.14 * i, ease: "power3.out" });
           gsap.from(group.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 1.4, delay: 0.14 * i, ease: "back.out(1.4)" });
@@ -110,7 +122,21 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
     ro.observe(el);
 
     const pointer = { x: 0, y: 0 }, eased = { x: 0, y: 0 };
-    const onMove = (e: PointerEvent) => { pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; };
+    // Which product is under the cursor. Only the product itself counts, not its floor shadow.
+    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+    let hovered: (typeof items)[number] | null = null;
+    const pick = (cx: number, cy: number) => {
+      const r = renderer.domElement.getBoundingClientRect();
+      ndc.set(((cx - r.left) / r.width) * 2 - 1, -(((cy - r.top) / r.height) * 2 - 1));
+      ray.setFromCamera(ndc, camera);
+      let best: (typeof items)[number] | null = null, bestD = Infinity;
+      for (const it of items) {
+        const hit = ray.intersectObject(it.lift, true)[0];
+        if (hit && hit.distance < bestD) { bestD = hit.distance; best = it; }
+      }
+      hovered = best;
+    };
+    const onMove = (e: PointerEvent) => { pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; pick(e.clientX, e.clientY); };
     if (!still) addEventListener("pointermove", onMove, { passive: true });
 
     function render() {
@@ -119,6 +145,7 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
     }
     let visible = true, raf = 0;
     const clock = new THREE.Clock();
+    let last = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
       if (!visible) return;
@@ -127,8 +154,14 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
       const scroll = Math.min(scrollY / innerHeight, 1.2);
       camera.position.y = 1.9 - scroll * 1.2;
       world.rotation.y = eased.x * 0.18;
+      const dt = Math.min(t - last, 0.05); last = t;
       for (const it of items) {
-        it.group.rotation.y = it.ry + Math.sin(t * 0.45 + it.phase) * 0.45 + eased.x * 0.5;
+        // The product under the cursor holds still and grows; the others keep drifting.
+        const on = it === hovered;
+        it.hot += ((on ? 1 : 0) - it.hot) * 0.14;
+        if (!on) { it.t += dt; it.px += (eased.x - it.px) * 0.08 * (1 - it.hot); }
+        it.lift.scale.setScalar(1 + it.hot * 0.22);
+        it.group.rotation.y = it.ry + Math.sin(it.t * 0.45 + it.phase) * 0.45 + it.px * 0.5;
         it.group.position.x = it.base.x + eased.x * 0.3 * (it.base.z + 2.5);
         it.group.position.y += (it.base.y + Math.sin(t * 0.7 + it.phase) * 0.08 - scroll * it.base.z * 0.5 - it.group.position.y) * 0.1;
       }
