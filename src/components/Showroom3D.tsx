@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import gsap from "gsap";
 import type { Piece } from "@/data/site";
 import { fit, loadModel } from "./models";
@@ -15,6 +14,21 @@ const SLOTS = [
   { x: 2.8, y: -1.5, z: 0.4, size: 1.9, ry: -0.5 },
   { x: 0.9, y: -0.4, z: -0.4, size: 2.1, ry: -0.35 },
 ];
+
+// A small photo studio used only for reflections: a bright top softbox and two side strips, so glossy parts get long, clean highlights.
+function studio() {
+  const env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(60, 40, 60), new THREE.MeshBasicMaterial({ color: "#b9c1c8", side: THREE.BackSide })));
+  const panel = (w: number, h: number, power: number, pos: [number, number, number], look: [number, number, number]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power), side: THREE.DoubleSide, toneMapped: false }));
+    m.position.set(...pos); m.lookAt(...look); env.add(m);
+  };
+  panel(22, 16, 9, [0, 18, 4], [0, 0, 0]);   // top softbox
+  panel(4, 26, 12, [-20, 6, 6], [0, 0, 0]);  // left strip
+  panel(4, 22, 6, [20, 4, 4], [0, 0, 0]);    // right strip
+  panel(30, 4, 3, [0, 3, 22], [0, 0, 0]);    // front fill
+  return env;
+}
 
 // Real 3D products, lit by a soft studio environment. They sway with the pointer and rise with the scroll.
 export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onReady: () => void }) {
@@ -35,10 +49,10 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
 
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const envMap = pmrem.fromScene(studio(), 0.03).texture;
     scene.environment = envMap;
-    const key = new THREE.DirectionalLight("#ffffff", 1.6);
-    key.position.set(-4, 7, 6);
+    const key = new THREE.DirectionalLight("#ffffff", 1.4);
+    key.position.set(-2.5, 12, 5);
     scene.add(key);
 
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
@@ -133,7 +147,11 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
         const m = o as THREE.Mesh;
         m.geometry?.dispose();
         const mat = m.material as THREE.Material | THREE.Material[] | undefined;
-        (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => { (x as THREE.MeshBasicMaterial).map?.dispose(); x.dispose(); });
+        (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => {
+          const t = x as THREE.MeshPhysicalMaterial;
+          [t.map, t.roughnessMap, t.bumpMap, t.emissiveMap].forEach((tx) => tx?.dispose());
+          x.dispose();
+        });
       });
       shadowTex.dispose(); envMap.dispose(); pmrem.dispose(); renderer.dispose(); renderer.domElement.remove();
     };
