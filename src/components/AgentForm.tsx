@@ -87,7 +87,7 @@ export default function AgentForm() {
     <form ref={form} className="apply" onSubmit={submit} noValidate>
       {FIELDS.map((f) => (
         <label key={f.name}>
-          {f.label}
+          <span className="lbl">{f.label}<b aria-hidden="true"> *</b></span>
           <input name={f.name} type={f.type} autoComplete={f.autoComplete} maxLength={f.maxLength} placeholder={f.hint}
             inputMode={f.type === 'tel' ? 'numeric' : undefined} spellCheck={false} required
             aria-invalid={errors[f.name] ? true : undefined} aria-describedby={errors[f.name] ? `${f.name}-error` : undefined}

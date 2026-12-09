@@ -3,10 +3,17 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { HERO_PIECES, STEPS, img, text } from "@/data/site";
+import { STEPS, text } from "@/data/site";
+import DeliveryScene, { drawDelivery } from "./DeliveryScene";
 
 const TITLES = ["Pick", "Confirm", "Deliver", "Pay"];
-const ROUTE = "M50 262 C 170 262, 190 110, 310 140 S 470 240, 550 78";
+// Everyday products that are not shown in the hero, so the page does not repeat itself.
+const PICKS = [
+  { key: "mixer", name: "Mixer grinder" },
+  { key: "kettle", name: "Whistling kettle" },
+  { key: "induction", name: "Induction cooker" },
+  { key: "iron", name: "Iron" },
+];
 
 // Four steps, each with its own picture. On a laptop the section pins and scroll plays the pictures; on a phone it is a plain list.
 export default function Steps() {
@@ -17,15 +24,9 @@ export default function Steps() {
     const el = root.current!;
     const q = <T extends Element = HTMLElement>(s: string) => gsap.utils.toArray<T>(s, el);
 
-    // The truck sits on its route; scrolling drives it along.
-    const path = el.querySelector<SVGPathElement>(".route-line")!;
-    const truck = el.querySelector<SVGGElement>(".truck")!;
-    const len = path.getTotalLength();
-    const place = (p: number) => {
-      const a = path.getPointAtLength(len * p), b = path.getPointAtLength(Math.min(len, len * p + 2));
-      truck.setAttribute("transform", `translate(${a.x} ${a.y}) rotate(${(Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI})`);
-    };
-    place(0.55);
+    // The street scene is drawn from one number; on a phone it rests on its final frame (van parked, parcel at the door).
+    const scene = el.querySelector<SVGSVGElement>(".map")!;
+    drawDelivery(scene, 1);
 
     const mm = gsap.matchMedia();
     mm.add("(min-width: 861px) and (prefers-reduced-motion: no-preference)", () => {
@@ -39,9 +40,8 @@ export default function Steps() {
       gsap.set(".ledger li", { autoAlpha: 0, x: 24 });
       gsap.set(".pick-ring", { autoAlpha: 0, scale: 0.9 });
       gsap.set(".pick-chip", { autoAlpha: 0, y: 8 });
-      gsap.set(".arrive", { autoAlpha: 0, scale: 0.8 });
       const progress = { p: 0 };
-      place(0);
+      drawDelivery(scene, 0);
 
       // Move the cursor onto the chosen product card.
       const stage = el.querySelector<HTMLElement>(".pick-stage")!;
@@ -63,9 +63,8 @@ export default function Steps() {
         .to(cursor, { autoAlpha: 0, duration: 0.1 }, 0.9);
       // Step 2: a short conversation.
       tl.to(".chat > *", { autoAlpha: 1, y: 0, duration: 0.18, stagger: 0.2 }, 1.15);
-      // Step 3: the truck drives the route and arrives.
-      tl.to(progress, { p: 1, duration: 0.85, ease: "none", onUpdate: () => place(progress.p) }, 2.1)
-        .to(".arrive", { autoAlpha: 1, scale: 1, duration: 0.2, ease: "back.out(2)" }, 2.9);
+      // Step 3: the van drives in, stops at the house, and the courier takes the parcel to the door.
+      tl.to(progress, { p: 1, duration: 0.72, ease: "none", onUpdate: () => drawDelivery(scene, progress.p) }, 2.05);
       // Step 4: the record is filled in, line by line.
       tl.to(".ledger li", { autoAlpha: 1, x: 0, duration: 0.2, stagger: 0.22 }, 3.1)
         .to(".tick path", { strokeDashoffset: 0, duration: 0.2, stagger: 0.22 }, 3.2);
@@ -84,7 +83,6 @@ export default function Steps() {
     return () => mm.revert();
   }, []);
 
-  const pieces = HERO_PIECES.slice(0, 6);
   return (
     <section className="steps" id="work" ref={root}>
       <div className="steps-in">
@@ -96,9 +94,9 @@ export default function Steps() {
             <div className="step-text"><span className="num">01</span><b className="chip">{TITLES[0]}</b><p>{STEPS[0]}</p></div>
             <div className="vis pick-stage" aria-hidden="true">
               <div className="pgrid">
-                {pieces.map((p, i) => (
-                  <div key={p.id} className={`pcard${i === 0 ? " chosen" : ""}`}>
-                    <Image src={img(p.id)} alt="" width={240} height={180} />
+                {PICKS.map((p, i) => (
+                  <div key={p.key} className={`pcard${i === 0 ? " chosen" : ""}`}>
+                    <Image src={`/products/more/${p.key}.webp`} alt="" width={320} height={240} />
                     {i === 0 && <><i className="pick-ring" /><em className="pick-chip">Selected</em></>}
                   </div>
                 ))}
@@ -122,20 +120,7 @@ export default function Steps() {
           <div className="step">
             <div className="step-text"><span className="num">03</span><b className="chip">{TITLES[2]}</b><p>{STEPS[2]}</p></div>
             <div className="vis" aria-hidden="true">
-              <svg className="map" viewBox="0 0 600 340">
-                <defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(255,255,255,.07)" /></pattern></defs>
-                <rect width="600" height="340" rx="22" fill="url(#grid)" />
-                <path className="route-bed" d={ROUTE} />
-                <path className="route-line" d={ROUTE} />
-                <g transform="translate(50 262)"><circle r="16" fill="#fff" /><path d="M-7 4V-3l7-6 7 6V4z" fill="#102a3f" /></g>
-                <g className="home" transform="translate(550 78)"><circle r="20" fill="#ffc61a" /><path d="M-9 6V-3l9-8 9 8V6z" fill="#102a3f" /><rect x="-3" y="-1" width="6" height="7" fill="#ffc61a" /></g>
-                <g className="arrive" transform="translate(550 38)"><rect x="-62" y="-16" width="124" height="28" rx="14" fill="#fff" /><text textAnchor="middle" y="3" fontSize="13" fontWeight="700" fill="#102a3f">Delivered</text></g>
-                <g className="truck">
-                  <rect x="-22" y="-15" width="30" height="22" rx="4" fill="#fff" />
-                  <path d="M8 -9h10l8 8v8H8z" fill="#ffc61a" />
-                  <circle cx="-10" cy="9" r="5" fill="#102a3f" stroke="#fff" strokeWidth="2" /><circle cx="16" cy="9" r="5" fill="#102a3f" stroke="#fff" strokeWidth="2" />
-                </g>
-              </svg>
+              <DeliveryScene />
             </div>
           </div>
           {/* 4. Pay */}
