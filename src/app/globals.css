@@ -32,9 +32,9 @@ button,a,input{touch-action:manipulation}
 .fallback{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-content:center;transition:opacity .5s}
 .fallback img{width:100%;border-radius:18px;box-shadow:0 10px 30px -12px rgba(30,35,41,.35)}
 .scene.ready .fallback{opacity:0;pointer-events:none}
-.scrollcue{position:absolute;left:var(--gutter);bottom:22px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--mut);padding-left:28px}
-.scrollcue::before{content:"";position:absolute;left:0;top:50%;width:18px;height:2px;background:var(--accent);animation:cue 1.8s ease-in-out infinite}
-@keyframes cue{50%{width:10px}}
+.scrollcue{position:absolute;left:var(--gutter);bottom:22px;display:block;width:26px;height:42px;border:2px solid var(--ink);border-radius:14px;opacity:.8}
+.scrollcue i{position:absolute;left:50%;top:8px;width:4px;height:9px;margin-left:-2px;border-radius:3px;background:var(--accent);box-shadow:0 0 0 .5px var(--ink);animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}100%{transform:translateY(0);opacity:0}}
 
 /* Blocks */
 .block{padding:clamp(72px,10vw,140px) var(--gutter)}.block.alt{background:var(--floor)}.block.dark{background:var(--deep);color:var(--paper)}.dark .eyebrow{color:var(--on-deep)}
@@ -117,4 +117,4 @@ footer b{color:var(--paper);font:800 22px var(--font-display)}footer .legal{flex
   .who{grid-template-columns:minmax(0,1fr)}.buzz{order:-1;justify-self:end;width:110px}
   .apply{grid-template-columns:minmax(0,1fr)}
 }
-@media (prefers-reduced-motion:reduce){.scrollcue::before{animation:none}.strip,.strip img{transition:none}}
+@media (prefers-reduced-motion:reduce){.scrollcue i{animation:none}.strip,.strip img{transition:none}}
