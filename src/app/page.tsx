@@ -29,6 +29,7 @@ export default function Home() {
       <footer>
         <b>Ebee</b>
         <nav aria-label="Footer"><a href="#about">Who we are</a><a href={CATALOGUE}>Catalogue</a><a href="#agent">Become an agent</a></nav>
+        <p className="legal">Ebee is operated by Kismet Plus (Private) Limited · Company No. PV 79205 · <a href="/kismet-plus-certificate.pdf" target="_blank" rel="noopener">View certificate</a></p>
       </footer>
     </>
   );
