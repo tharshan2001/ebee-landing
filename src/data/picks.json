@@ -1,0 +1,72 @@
+{
+ "hero": [
+  {
+   "id": "718b5f7b-db74-4841-939a-7fda28b2c8bb",
+   "name": "LED TV -32''",
+   "img": "https://storage.ebee.lk/ebee-store/products/718b5f7b-db74-4841-939a-7fda28b2c8bb/Image_0_4c6904e9-8475-443e-be9b-e52c1b1dce09.png",
+   "left": 0,
+   "top": 4,
+   "width": 48,
+   "depth": 0.2
+  },
+  {
+   "id": "8ab705d7-60f5-4ea0-b2f6-92a24b022cd3",
+   "name": "Fridge-Innovex Refrigerator-180L",
+   "img": "https://storage.ebee.lk/ebee-store/products/8ab705d7-60f5-4ea0-b2f6-92a24b022cd3/Image_0_c94a958a-cfb1-40d6-8922-1b69917708ca.png",
+   "left": 54,
+   "top": 0,
+   "width": 30,
+   "depth": 0.35
+  },
+  {
+   "id": "27fc77ef-3a97-47c2-83f8-5b5173ba95e1",
+   "name": "Waching Machine -Innovex-7kg Fully Auto",
+   "img": "https://storage.ebee.lk/ebee-store/products/27fc77ef-3a97-47c2-83f8-5b5173ba95e1/Image_0_3fba5f35-b16c-4039-a531-c53285b589ea.png",
+   "left": 70,
+   "top": 33,
+   "width": 30,
+   "depth": 0.6
+  },
+  {
+   "id": "8499382e-8ecf-43a3-b43e-39d929bd386e",
+   "name": "6 Pcs Copper Base Cookware Tpoe Set",
+   "img": "https://storage.ebee.lk/ebee-store/products/8499382e-8ecf-43a3-b43e-39d929bd386e/Image_0_5b96dd72-91e2-4588-af01-c9d769e2e5ee.png",
+   "left": 5,
+   "top": 49,
+   "width": 44,
+   "depth": 0.75
+  },
+  {
+   "id": "8ae56bc8-0621-46b7-9c71-b038d8b24a05",
+   "name": "Drill 13mm",
+   "img": "https://storage.ebee.lk/ebee-store/products/8ae56bc8-0621-46b7-9c71-b038d8b24a05/Image_0_f296ecca-3081-4621-862a-bfeff6c5f851.png",
+   "left": 48,
+   "top": 62,
+   "width": 27,
+   "depth": 1
+  }
+ ],
+ "categories": {
+  "appliances": {
+   "id": "27fc77ef-3a97-47c2-83f8-5b5173ba95e1",
+   "name": "Waching Machine -Innovex-7kg Fully Auto",
+   "img": "https://storage.ebee.lk/ebee-store/products/27fc77ef-3a97-47c2-83f8-5b5173ba95e1/Image_0_3fba5f35-b16c-4039-a531-c53285b589ea.png"
+  },
+  "kitchen": {
+   "id": "8499382e-8ecf-43a3-b43e-39d929bd386e",
+   "name": "6 Pcs Copper Base Cookware Tpoe Set",
+   "img": "https://storage.ebee.lk/ebee-store/products/8499382e-8ecf-43a3-b43e-39d929bd386e/Image_0_5b96dd72-91e2-4588-af01-c9d769e2e5ee.png"
+  },
+  "tools": {
+   "id": "1febe0e5-f424-4483-867e-a436e83b5a23",
+   "name": "Water Pump-1'' 1HP",
+   "img": "https://storage.ebee.lk/ebee-store/products/1febe0e5-f424-4483-867e-a436e83b5a23/Image_0_f367dace-2e16-4641-a662-e8d5a93a3aab.png"
+  },
+  "home": {
+   "id": "f959a202-987c-492a-99a2-0931e20c0ab8",
+   "name": "Sofa -3+2+1-Heavy",
+   "img": "https://storage.ebee.lk/ebee-store/products/f959a202-987c-492a-99a2-0931e20c0ab8/Image_0_ce2a1095-8448-4a0e-9453-b7c21da034d4.png"
+  }
+ },
+ "productsOver": 900
+}
