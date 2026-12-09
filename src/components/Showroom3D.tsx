@@ -30,6 +30,8 @@ function studio() {
   return env;
 }
 
+const NAMES = { washer: "Washing machine", fridge: "Refrigerator", tv: "LED TV", cookware: "Cookware set", pump: "Water pump", drill: "Power drill" };
+
 // Real 3D products, lit by a soft studio environment. They drift gently, rise with the scroll, and the one under the cursor grows.
 export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onReady: () => void }) {
   const host = useRef<HTMLDivElement>(null);
@@ -68,7 +70,7 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
     sx.fillStyle = g; sx.fillRect(0, 0, 128, 128);
     const shadowTex = new THREE.CanvasTexture(sc);
 
-    const items: { group: THREE.Group; lift: THREE.Group; base: { x: number; y: number; z: number }; ry: number; phase: number; t: number; hot: number }[] = [];
+    const items: { name: string; group: THREE.Group; lift: THREE.Group; base: { x: number; y: number; z: number }; ry: number; phase: number; t: number; hot: number }[] = [];
     let cancelled = false, built = 0;
     const total = Math.min(pieces.length, SLOTS.length);
 
@@ -101,7 +103,7 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
         }
         group.position.set(s.x, s.y, s.z);
         world.add(group);
-        items.push({ group, lift, base: { x: s.x, y: s.y, z: s.z }, ry: s.ry, phase: i * 1.7, t: 0, hot: 0 });
+        items.push({ name: NAMES[piece.model as keyof typeof NAMES] ?? "", group, lift, base: { x: s.x, y: s.y, z: s.z }, ry: s.ry, phase: i * 1.7, t: 0, hot: 0 });
         if (!still) {
           gsap.from(group.position, { y: s.y - 3, z: s.z - 5, duration: 1.6, delay: 0.14 * i, ease: "power3.out" });
           gsap.from(group.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 1.4, delay: 0.14 * i, ease: "back.out(1.4)" });
@@ -136,7 +138,25 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
       hovered = best;
     };
     const onMove = (e: PointerEvent) => pick(e.clientX, e.clientY);
-    if (!still) addEventListener("pointermove", onMove, { passive: true });
+
+    // Name tag over the product under the cursor.
+    const tag = document.createElement("div");
+    tag.className = "ptag";
+    tag.setAttribute("aria-hidden", "true");
+    el.appendChild(tag);
+    const box = new THREE.Box3(), top = new THREE.Vector3();
+    let tagShown = false;
+    const placeTag = () => {
+      const it = hovered;
+      if (!it || !it.name) { if (tagShown) { tag.classList.remove("on"); tagShown = false; } return; }
+      box.setFromObject(it.lift);
+      top.set((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2).project(camera);
+      const r = renderer.domElement.getBoundingClientRect(), h = el.getBoundingClientRect();
+      tag.style.transform = `translate(${(top.x * 0.5 + 0.5) * r.width + r.left - h.left}px, ${(-top.y * 0.5 + 0.5) * r.height + r.top - h.top - 10}px) translate(-50%, -100%)`;
+      if (tag.textContent !== it.name) tag.textContent = it.name;
+      if (!tagShown) { tag.classList.add("on"); tagShown = true; }
+    };
+    if (!still) { addEventListener("pointermove", onMove, { passive: true }); addEventListener("pointerdown", onMove, { passive: true }); }
 
     function render() {
       camera.lookAt(0, 0.2, 0);
@@ -162,6 +182,7 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
         it.group.position.x = it.base.x;
         it.group.position.y += (it.base.y + Math.sin(t * 0.7 + it.phase) * 0.08 - scroll * it.base.z * 0.5 - it.group.position.y) * 0.1;
       }
+      placeTag();
       render();
     };
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
@@ -170,7 +191,7 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
 
     return () => {
       cancelled = true;
-      cancelAnimationFrame(raf); removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(raf); removeEventListener("pointermove", onMove); removeEventListener("pointerdown", onMove); tag.remove();
       ro.disconnect(); io.disconnect();
       items.forEach((it) => { gsap.killTweensOf(it.group.position); gsap.killTweensOf(it.group.scale); });
       scene.traverse((o) => {
