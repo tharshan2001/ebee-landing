@@ -15,6 +15,10 @@ const SLOTS = [
   { x: 0.9, y: -0.4, z: -0.4, size: 2.1, ry: -0.35 },
 ];
 
+// On phones the same arrangement is pulled in sideways and stretched upwards, to suit a tall screen.
+const phone = () => matchMedia("(max-width: 600px)").matches;
+const place = (s: { x: number; y: number }) => (phone() ? { x: (s.x - 0.8) * 0.82, y: s.y * 1.2 } : { x: s.x, y: s.y });
+
 // A small photo studio used only for reflections: a bright top softbox and two side strips, so glossy parts get long, clean highlights.
 function studio() {
   const env = new THREE.Scene();
@@ -70,7 +74,7 @@ export default function Showroom3D({ pieces }: { pieces: Piece[] }) {
     sx.fillStyle = g; sx.fillRect(0, 0, 128, 128);
     const shadowTex = new THREE.CanvasTexture(sc);
 
-    const items: { name: string; group: THREE.Group; lift: THREE.Group; base: { x: number; y: number; z: number }; ry: number; phase: number; t: number; hot: number }[] = [];
+    const items: { name: string; group: THREE.Group; lift: THREE.Group; base: { x: number; y: number; z: number }; slot: (typeof SLOTS)[number]; ry: number; phase: number; t: number; hot: number }[] = [];
     let cancelled = false, built = 0;
     const total = Math.min(pieces.length, SLOTS.length);
 
@@ -101,11 +105,12 @@ export default function Showroom3D({ pieces }: { pieces: Piece[] }) {
             group.add(core);
           }
         }
-        group.position.set(s.x, s.y, s.z);
+        const at = place(s);
+        group.position.set(at.x, at.y, s.z);
         world.add(group);
-        items.push({ name: NAMES[piece.model as keyof typeof NAMES] ?? "", group, lift, base: { x: s.x, y: s.y, z: s.z }, ry: s.ry, phase: i * 1.7, t: 0, hot: 0 });
+        items.push({ name: NAMES[piece.model as keyof typeof NAMES] ?? "", group, lift, base: { ...at, z: s.z }, slot: s, ry: s.ry, phase: i * 1.7, t: 0, hot: 0 });
         if (!still) {
-          gsap.from(group.position, { y: s.y - 3, z: s.z - 5, duration: 1.6, delay: 0.14 * i, ease: "power3.out" });
+          gsap.from(group.position, { y: at.y - 3, z: s.z - 5, duration: 1.6, delay: 0.14 * i, ease: "power3.out" });
           gsap.from(group.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 1.4, delay: 0.14 * i, ease: "back.out(1.4)" });
         }
         if (++built === total && still) render();
@@ -116,7 +121,15 @@ export default function Showroom3D({ pieces }: { pieces: Piece[] }) {
       const { width, height } = el.getBoundingClientRect();
       renderer.setSize(width, height, false);
       camera.aspect = width / Math.max(height, 1);
-      camera.position.z = camera.aspect < 0.8 ? 18 : camera.aspect < 1.2 ? 13.5 : 12.5;
+      // On phones the camera backs off just far enough for the widest pair of products to fit.
+      camera.position.z = phone()
+        ? Math.max(11.5, 10.6 / camera.aspect)
+        : camera.aspect < 0.8 ? 18 : camera.aspect < 1.2 ? 13.5 : 12.5;
+      for (const it of items) {
+        Object.assign(it.base, place(it.slot));
+        it.group.position.x = it.base.x;
+        if (still) it.group.position.y = it.base.y;
+      }
       camera.updateProjectionMatrix();
     };
     size();
