@@ -15,7 +15,7 @@ const PICKS = [
   { key: "iron", name: "Iron" },
 ];
 
-// Four steps, each with its own picture. On a laptop the section pins and scroll plays the pictures; on a phone it is a plain list.
+// Four steps, each with its own picture. The section pins while the scroll moves between steps; without motion it is a plain list.
 export default function Steps() {
   const root = useRef<HTMLElement>(null);
 
@@ -52,36 +52,58 @@ export default function Steps() {
       const tx = cr.left - sr.left + cr.width * 0.55, ty = cr.top - sr.top + cr.height * 0.55;
       gsap.set(cursor, { x: sr.width * 0.9, y: sr.height * 0.95 });
 
-      const tl = gsap.timeline({
-        defaults: { ease: "power2.inOut" },
-        scrollTrigger: { trigger: el, start: "top top", end: () => `+=${innerHeight * 3.4}`, pin: true, scrub: 0.6, anticipatePin: 1 },
-      });
-
+      // Each step's picture is its own short animation, played on the clock so it always finishes.
+      const art = steps.map(() => gsap.timeline({ paused: true, defaults: { ease: "power2.inOut" } }));
       // Step 1: browse the catalogue, tap a product.
-      tl.to(cursor, { x: tx, y: ty, duration: 0.5 }, 0.15)
-        .to(".pick-ring", { autoAlpha: 1, scale: 1, duration: 0.2 }, 0.6)
-        .to(".pick-chip", { autoAlpha: 1, y: 0, duration: 0.2 }, 0.68)
-        .to(cursor, { autoAlpha: 0, duration: 0.1 }, 0.9);
+      art[0].to(cursor, { x: tx, y: ty, duration: 0.6 }, 0.2)
+        .to(".pick-ring", { autoAlpha: 1, scale: 1, duration: 0.25 }, 0.75)
+        .to(".pick-chip", { autoAlpha: 1, y: 0, duration: 0.25 }, 0.85)
+        .to(cursor, { autoAlpha: 0, duration: 0.2 }, 1.15);
       // Step 2: a short conversation.
-      tl.to(".chat > *", { autoAlpha: 1, y: 0, duration: 0.18, stagger: 0.2 }, 1.15);
+      art[1].to(".chat > *", { autoAlpha: 1, y: 0, duration: 0.25, stagger: 0.28 }, 0.25);
       // Step 3: the van drives in, stops at the house, and the courier takes the parcel to the door.
-      tl.to(progress, { p: 1, duration: 0.72, ease: "none", onUpdate: () => drawDelivery(scene, progress.p) }, 2.05);
+      art[2].to(progress, { p: 1, duration: 1.4, ease: "none", onUpdate: () => drawDelivery(scene, progress.p) }, 0.2);
       // Step 4: the record is filled in, line by line.
-      tl.to(".ledger li", { autoAlpha: 1, x: 0, duration: 0.2, stagger: 0.22 }, 3.1)
-        .to(".tick path", { strokeDashoffset: 0, duration: 0.2, stagger: 0.22 }, 3.2);
+      art[3].to(".ledger li", { autoAlpha: 1, x: 0, duration: 0.25, stagger: 0.28 }, 0.25)
+        .to(".tick path", { strokeDashoffset: 0, duration: 0.25, stagger: 0.28 }, 0.4);
 
-      // Cross-fade between steps, and fill the progress bar.
-      steps.forEach((s, i) => {
-        if (i > 0) {
-          tl.to(steps[i - 1], { autoAlpha: 0, y: -30, duration: 0.3 }, i - 0.15)
-            .fromTo(s, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.3 }, i - 0.05);
-        }
-        tl.to(".bar i", { scaleX: (i + 1) / steps.length, duration: 1, ease: "none" }, i);
-      });
+      // The scroll only chooses the step: the old one leaves, then the new one arrives and plays.
+      let current = 0;
+      const show = (i: number) => {
+        if (i === current) return;
+        const back = i < current;
+        current = i;
+        steps.forEach((step, k) => {
+          if (k === i) gsap.fromTo(step, { y: back ? -24 : 24 }, { autoAlpha: 1, y: 0, duration: 0.3, delay: 0.15, overwrite: true });
+          else gsap.to(step, { autoAlpha: 0, duration: 0.15, overwrite: true });
+        });
+        gsap.to(".bar i", { scaleX: (i + 1) / steps.length, duration: 0.4, overwrite: true });
+        art[i].restart();
+      };
       gsap.set(".bar i", { scaleX: 1 / steps.length });
-      tl.set({}, {}, 4); // timeline lasts exactly four steps
+
+      const last = steps.length - 1;
+      // Measured from the step the scroll last rested on: a push of more than a tenth of a step moves on, less settles back.
+      let rest = 0;
+      const stepFor = (progress: number) => {
+        const x = progress * last;
+        return x > rest + 0.1 ? Math.ceil(x - 0.1) : x < rest - 0.1 ? Math.floor(x + 0.1) : rest;
+      };
+      ScrollTrigger.create({ trigger: el, start: "top 55%", once: true, onEnter: () => { if (current === 0) art[0].play(); } });
+      ScrollTrigger.create({
+        trigger: el, start: "top top", end: () => `+=${innerHeight * 0.7 * last}`, pin: true, anticipatePin: 1,
+        // Letting go anywhere in between glides on to that step.
+        snap: {
+          snapTo: (value) => stepFor(value) / last, directional: false, inertia: false,
+          duration: { min: 0.2, max: 0.4 }, delay: 0.05, ease: "power2.inOut",
+          onComplete: (self) => { rest = Math.round(self.progress * last); },
+        },
+        onLeave: () => { rest = last; },
+        onLeaveBack: () => { rest = 0; },
+        onUpdate: (self) => show(stepFor(self.progress)),
+      });
     });
-    return () => mm.revert();
+    return () => { gsap.killTweensOf(el.querySelectorAll(".step, .bar i")); mm.revert(); };
   }, []);
 
   return (
