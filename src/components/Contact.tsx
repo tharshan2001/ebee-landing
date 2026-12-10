@@ -9,7 +9,8 @@ export default function Contact() {
     ["Address", text("contact_address")],
   ];
   return (
-    <section className="block contact" id="contact">
+    // Samples are kept out of search-result snippets.
+    <section className="block contact" id="contact" data-nosnippet={text("contact_sample") ? "" : undefined}>
       <Reveal className="head">
         <p className="eyebrow">Contact</p>
         <h2>{text("contact_intro")}</h2>
