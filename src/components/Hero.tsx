@@ -28,7 +28,6 @@ export default function Hero() {
         </div>
         <Showroom3D pieces={HERO_PIECES} onReady={onReady} />
       </div>
-      <a className="scrollcue" href="#sell" aria-label="Go to what we sell"><i /></a>
     </section>
   );
 }
