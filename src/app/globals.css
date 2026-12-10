@@ -89,6 +89,12 @@ button,a,input{touch-action:manipulation}
 /* Who */
 .who{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:40px}.buzz{width:clamp(130px,14vw,210px);height:auto}
 
+/* Contact and questions */
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:48px;align-items:start}
+.contact .sample{display:inline-block;margin-top:16px;background:var(--accent);color:var(--ink);font-size:14px;font-weight:700;padding:6px 14px;border-radius:99px}
+.contact dl{margin-top:24px}.contact dl>div{padding:14px 0;border-top:1px solid var(--line)}.contact dt{font-size:13px;color:var(--mut)}.contact dd{font-weight:700;font-size:20px;overflow-wrap:anywhere}
+.faq details{background:#fff;border-radius:14px;margin-bottom:10px}.faq summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px;font-weight:700;cursor:pointer;list-style:none}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";font-size:24px;line-height:1}.faq details[open] summary::after{content:"\2212"}.faq details p{padding:0 20px 18px;color:var(--mut)}
+
 /* Agent */
 .split{display:grid;grid-template-columns:minmax(0,560px);justify-content:center;gap:40px;align-items:start;background:var(--floor)}
 .split .head+*{margin-top:0}

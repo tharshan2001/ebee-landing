@@ -41,5 +41,14 @@
  "about_intro": "Who we are and how we work.",
  "agents_intro": "Apply to take orders for Ebee in your area.",
  "contact_intro": "Call, message or visit. Tell us what you need.",
- "who_lead": "Ebee is a household goods retailer serving families in Sri Lanka."
+ "who_lead": "Ebee is a household goods retailer serving families in Sri Lanka.",
+ "contact_sample": "Sample details. The real ones are coming soon.",
+ "contact_phone": "07X XXX XXXX",
+ "contact_email": "hello@example.com",
+ "contact_address": "Shop address to be added",
+ "faq1_a": "Sample answer. How to place an order will be explained here.",
+ "faq2_a": "Sample answer. Delivery areas and times will be listed here.",
+ "faq3_a": "Sample answer. Accepted ways to pay will be listed here.",
+ "faq4_a": "Sample answer. The returns policy will be written here.",
+ "faq5_a": "Sample answer. Warranty details will be written here."
 }
