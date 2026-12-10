@@ -1,0 +1,76 @@
+name: Deploy landing page
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: landing-dist
+          path: out
+          retention-days: 1
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-landing-production
+      cancel-in-progress: false
+
+    steps:
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          name: landing-dist
+          path: out
+
+      - name: Deploy to VPS
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          tar -cf /tmp/ebee-landing-dist.tar -C out .
+          scp -i ~/.ssh/deploy_key -o ConnectTimeout=15 /tmp/ebee-landing-dist.tar "${SSH_USER}@${SSH_HOST}:/tmp/ebee-landing-dist.tar"
+          ssh -i ~/.ssh/deploy_key -o ConnectTimeout=15 "${SSH_USER}@${SSH_HOST}" '
+            set -euo pipefail
+            test -d /opt/ebee-core/site/dist
+            rm -rf /opt/ebee-core/site/dist/*
+            tar -xf /tmp/ebee-landing-dist.tar -C /opt/ebee-core/site/dist
+            rm -f /tmp/ebee-landing-dist.tar
+            test -s /opt/ebee-core/site/dist/index.html
+            echo "Landing page deploy complete"
+          '
