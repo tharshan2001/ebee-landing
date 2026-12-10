@@ -48,13 +48,18 @@ npm run build
 
 ## Agent form and backend
 
-The form posts to `/api/agent-applications`. Next.js forwards `/api/*` to the address in `BACKEND_URL`, or `http://localhost:8085` if it isn't set. The page itself works without a backend; only sending the form needs it.
+The form posts to `/api/agent-applications` on the same address as the page. During `npm run dev`, Next.js forwards `/api/*` to `BACKEND_URL`, or `http://localhost:8085` if it isn't set. The page itself works without a backend; only sending the form needs it.
 
-```bash
-BACKEND_URL=https://your-backend.example npm run build
-```
+## Deploy
 
-The address is read at build time.
+`npm run build` writes the whole site as plain files to `out/`. It is served at `ebee.lk` by the nginx in [Ebee_Core](https://github.com/tharshan2001/Ebee_Core), which also passes `/api` to the backend. The cutover and copy steps are in that repository's `DEPLOYMENT.md`.
+
+Keep `public/sw.js`: it clears the admin app's old offline copy from browsers that used `ebee.lk` before.
+
+Before going live:
+
+- Replace the sample contact details and answers in `src/data/content.json`, and delete `contact_sample`.
+- The canonical link, sitemap and sharing tags assume `https://ebee.lk`. Change `src/app/layout.tsx`, `public/robots.txt` and `public/sitemap.xml` if the page lives elsewhere.
 
 ## Where to change things
 
