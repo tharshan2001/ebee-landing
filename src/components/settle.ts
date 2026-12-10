@@ -1,3 +1,4 @@
+import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type Lenis from "lenis";
 
@@ -5,6 +6,7 @@ import type Lenis from "lenis";
 // If the page is moved another way (scrollbar, keyboard) and rests in between, it glides on to the nearest one.
 export default function settle(lenis: Lenis) {
   let timer = 0, rest = scrollY, touching = false, moving = false, lastWheel = 0, lastSize = 0, startY = 0, swiped = false;
+  let target = 0, pos = 0, speed = 0, movedAt = -1e4;
 
   // The scroll positions at which a section sits properly on screen.
   const stops = () => {
@@ -20,7 +22,7 @@ export default function settle(lenis: Lenis) {
 
   const go = () => {
     // Leave the page alone under a finger or while someone is typing.
-    if (touching || document.activeElement?.matches("input, textarea")) return;
+    if (moving || touching || document.activeElement?.matches("input, textarea")) return;
     const y = scrollY, h = innerHeight;
     const { list, pin } = stops();
     const moved = y - rest;
@@ -38,15 +40,28 @@ export default function settle(lenis: Lenis) {
     glide(to);
   };
 
+  // The glide is a spring: it eases away, eases in to land, and a further push just moves the landing point
+  // without stopping the page first. SPRING sets how quick it is.
+  const SPRING = 7;
+  const step = (_: number, ms: number) => {
+    const dt = Math.min(ms, 50) / 1000;
+    speed += (SPRING * SPRING * (target - pos) - 2 * SPRING * speed) * dt;
+    pos += speed * dt;
+    const landed = Math.abs(target - pos) < 0.6 && Math.abs(speed) < 12;
+    lenis.scrollTo(landed ? target : pos, { immediate: true, force: true });
+    if (landed) halt();
+  };
+  const halt = () => { gsap.ticker.remove(step); moving = false; speed = 0; };
   const glide = (to: number) => {
-    rest = to;
-    moving = true;
-    lenis.scrollTo(to, { duration: 0.75, lock: true, easing: (t) => 1 - Math.pow(1 - t, 3), onComplete: () => { moving = false; } });
+    target = rest = to;
+    if (!moving) { pos = scrollY; speed = 0; moving = true; gsap.ticker.add(step); }
   };
 
   // Go one stop up or down. Content taller than the screen is passed a screenful at a time.
   const move = (dir: number) => {
-    const y = scrollY, h = innerHeight;
+    // While gliding, a new push counts on from where the page is heading.
+    const y = moving ? target : scrollY, h = innerHeight;
+    movedAt = performance.now();
     const { list } = stops();
     const next = dir > 0 ? list.find((s) => s > y + 4) : [...list].reverse().find((s) => s < y - 4);
     if (next === undefined) return;
@@ -62,21 +77,25 @@ export default function settle(lenis: Lenis) {
     // When the push happened, not when a busy page got round to it, so one push is never counted twice.
     const now = e.timeStamp, size = Math.abs(e.deltaY);
     // A trackpad keeps sending a fading tail: a new push is one after a pause, or one that suddenly grows.
-    const fresh = now - lastWheel > 160 || (size > 40 && size > lastSize * 1.6);
+    const fresh = now - lastWheel > 140 || (size > 30 && size > lastSize * 1.5);
     lastWheel = now;
     lastSize = size;
-    if (fresh && !moving && size > 3) move(Math.sign(e.deltaY));
+    // A trackpad speeds up over its first moments, so one swipe may only count once in that time.
+    if (fresh && size > 3 && performance.now() - movedAt > 450) move(Math.sign(e.deltaY));
   };
   const touchStart = (e: TouchEvent) => { touching = true; swiped = false; startY = e.touches[0].clientY; clearTimeout(timer); };
   const touchMove = (e: TouchEvent) => {
     if (e.touches.length > 1 || free()) return;
     if (e.cancelable) e.preventDefault();
     const dragged = startY - e.touches[0].clientY;
-    if (!swiped && !moving && Math.abs(dragged) > 36) { swiped = true; move(Math.sign(dragged)); }
+    if (!swiped && Math.abs(dragged) > 36) { swiped = true; move(Math.sign(dragged)); }
   };
 
   const wait = () => { clearTimeout(timer); timer = window.setTimeout(go, 180); };
   const up = () => { touching = false; wait(); };
+  // A menu or page link takes over from any glide in progress.
+  const link = (e: MouseEvent) => { if ((e.target as Element).closest('a[href^="#"]')) halt(); };
+  addEventListener("click", link, true);
   addEventListener("scroll", wait, { passive: true });
   addEventListener("touchstart", touchStart, { passive: true });
   addEventListener("touchmove", touchMove, { passive: false });
@@ -85,6 +104,8 @@ export default function settle(lenis: Lenis) {
   addEventListener("touchcancel", up, { passive: true });
   return () => {
     clearTimeout(timer);
+    halt();
+    removeEventListener("click", link, true);
     removeEventListener("scroll", wait);
     removeEventListener("touchstart", touchStart);
     removeEventListener("touchmove", touchMove);
