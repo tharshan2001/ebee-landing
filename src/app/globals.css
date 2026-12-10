@@ -144,3 +144,37 @@ footer b{color:var(--paper);font:800 22px var(--font-display)}footer .legal{flex
   .vis{height:auto;min-height:250px;padding:16px}.bar,.cursor{display:none}
 }
 @media (prefers-reduced-motion:reduce){.strip,.strip img{transition:none}}
+
+/* One section, one screen. Spacing and type follow the screen height, so short screens still fit. */
+#sell,#about,#why,#contact,#agent{min-height:100svh;padding-top:calc(72px + 2svh);padding-bottom:3svh;align-content:center}
+#sell,#why{display:flex;flex-direction:column;justify-content:center}
+#sell h2,#why h2,#contact h2,#agent h2{font-size:min(clamp(28px,4.4vw,64px),7svh)}
+#sell .eyebrow,#why .eyebrow,#contact .eyebrow,#agent .eyebrow{margin-bottom:1.4svh}
+#sell .lead,#agent .lead{margin-top:1svh}
+#sell .head,#why .head{margin-bottom:3svh}
+#sell{height:100svh;min-height:560px}#sell .strips{flex:1;height:auto;min-height:0}
+#why .why>div{padding:3.5svh 24px}#why .why .num{margin-bottom:3svh}
+#contact{column-gap:48px;row-gap:3svh}#contact dl{margin-top:2svh}#contact dl>div{padding:1.6svh 0}
+#agent{gap:2.5svh}#agent .apply{gap:min(14px,1.4svh)}#agent .apply input{min-height:max(40px,min(44px,6svh))}
+
+/* A laptop has room for the form beside its heading. */
+@media (min-width:861px){
+  #agent{grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:clamp(32px,6vw,96px);align-items:center}
+}
+
+@media (max-width:860px){
+  /* The open strip is short here, so its text needs a darker photo behind it. */
+  #sell .strip.open::after{background:linear-gradient(to top,rgba(30,35,41,.94) 45%,rgba(30,35,41,.7) 75%,rgba(30,35,41,.25))}
+  #sell .strip-body{padding:16px 22px 20px;gap:6px}
+  #sell .strips{gap:8px}#sell .strip{height:auto;flex:0 0 min(76px,9svh)}#sell .strip.open{flex:1 1 0;height:auto}
+  #why .why{grid-template-columns:minmax(0,1fr);gap:1.2svh}
+  #why .why>div{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:10px;padding:1.6svh 16px;border-radius:16px}
+  #why .why .num{grid-row:span 2;margin:0;font-size:24px}#why .why h3{font-size:17px;margin:0 0 2px}#why .why p{font-size:14px;line-height:1.4}
+  /* Contact details and the questions each get a screen of their own. */
+  #contact{padding-top:0;padding-bottom:0;row-gap:0}
+  #contact>*{display:flex;flex-direction:column;justify-content:center;min-height:100svh;padding:calc(72px + 2svh) 0 3svh}
+}
+/* Short phones: keep the open category readable by dropping its description. */
+@media (max-width:860px) and (max-height:700px){
+  #sell .lead{display:none}#sell .strip-body span{display:none}
+}
