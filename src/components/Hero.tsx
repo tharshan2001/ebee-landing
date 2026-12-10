@@ -13,7 +13,6 @@ export default function Hero() {
         <p className="sub">{text("intro")}</p>
         <div className="cta">
           <a className="btn" href={CATALOGUE}>View catalogue</a>
-          <a className="btn ghost" href="#agent">Become an agent</a>
         </div>
         <p className="count"><b>{productsOver}+</b> products, prices online</p>
       </div>

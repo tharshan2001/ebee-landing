@@ -7,6 +7,9 @@ import Contact from "@/components/Contact";
 import Why from "@/components/Why";
 import Who from "@/components/Who";
 import Agent from "@/components/Agent";
+import Menu from "@/components/Menu";
+
+const LINKS: [string, string][] = [["#sell", "What we sell"], ["#work", "How we work"], ["#about", "About"]];
 
 export default function Home() {
   return (
@@ -15,9 +18,9 @@ export default function Home() {
       <header className="top">
         <a className="logo" href="#top"><Image src="/mark.svg" alt="" width={44} height={36} />Ebee</a>
         <nav aria-label="Main">
-          <a href="#sell">What we sell</a><a href="#work">How we work</a><a href="#about">About</a>
-          <a className="btn small" href={CATALOGUE}>Catalogue</a>
+          {LINKS.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
         </nav>
+        <Menu links={LINKS} />
       </header>
       <main id="main">
         <Hero />
