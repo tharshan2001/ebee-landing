@@ -29,9 +29,6 @@ button,a,input{touch-action:manipulation}
 .scene{position:relative;align-self:stretch;min-height:440px;margin-right:calc(var(--gutter)*-.5)}
 .ptag{position:absolute;left:0;top:0;z-index:2;pointer-events:none;white-space:nowrap;background:#fff;color:var(--deep);font:700 14px var(--font-body);padding:8px 14px;border-radius:99px;box-shadow:0 6px 20px rgba(30,35,41,.18);opacity:0;transition:opacity .2s}.ptag.on{opacity:1}
 .stage{position:absolute;inset:-4% -10% -4% -16%}.stage canvas{filter:saturate(1.35) contrast(1.04);display:block;width:100%;height:100%;pointer-events:none}
-.fallback{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-content:center;transition:opacity .5s}
-.fallback img{width:100%;border-radius:18px;box-shadow:0 10px 30px -12px rgba(30,35,41,.35)}
-.scene.ready .fallback{opacity:0;pointer-events:none}
 
 /* Blocks */
 .block{padding:clamp(72px,10vw,140px) var(--gutter)}.block.alt{background:var(--floor)}.block.dark{background:var(--deep);color:var(--paper)}.dark .eyebrow{color:var(--on-deep)}

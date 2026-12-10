@@ -33,7 +33,7 @@ function studio() {
 const NAMES = { washer: "Washing machine", fridge: "Refrigerator", tv: "LED TV", cookware: "Cookware set", pump: "Water pump", drill: "Power drill" };
 
 // Real 3D products, lit by a soft studio environment. They drift gently, rise with the scroll, and the one under the cursor grows.
-export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onReady: () => void }) {
+export default function Showroom3D({ pieces }: { pieces: Piece[] }) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -76,7 +76,7 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
 
     pieces.slice(0, total).forEach((piece, i) => {
       const s = SLOTS[i];
-      if (!piece.model) { if (++built === total) onReady(); return; }
+      if (!piece.model) { built++; return; }
       loadModel(piece.model).then((model) => {
         if (cancelled) return;
         const holder = fit(model, s.size);
@@ -108,7 +108,7 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
           gsap.from(group.position, { y: s.y - 3, z: s.z - 5, duration: 1.6, delay: 0.14 * i, ease: "power3.out" });
           gsap.from(group.scale, { x: 0.01, y: 0.01, z: 0.01, duration: 1.4, delay: 0.14 * i, ease: "back.out(1.4)" });
         }
-        if (++built === total) { onReady(); if (still) render(); }
+        if (++built === total && still) render();
       });
     });
 
@@ -206,7 +206,7 @@ export default function Showroom3D({ pieces, onReady }: { pieces: Piece[]; onRea
       });
       shadowTex.dispose(); envMap.dispose(); pmrem.dispose(); renderer.dispose(); renderer.domElement.remove();
     };
-  }, [pieces, onReady]);
+  }, [pieces]);
 
   return <div ref={host} className="stage" />;
 }
