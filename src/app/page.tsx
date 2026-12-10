@@ -12,7 +12,7 @@ export default function Home() {
     <>
       <a className="skip" href="#main">Skip to content</a>
       <header className="top">
-        <a className="logo" href="#top"><Image src="/mark.png" alt="" width={44} height={36} />Ebee</a>
+        <a className="logo" href="#top"><Image src="/mark.svg" alt="" width={44} height={36} />Ebee</a>
         <nav aria-label="Main">
           <a href="#sell">What we sell</a><a href="#work">How we work</a><a href="#about">About</a>
           <a className="btn small" href={CATALOGUE}>Catalogue</a>

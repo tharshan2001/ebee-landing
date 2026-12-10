@@ -134,7 +134,7 @@ export default function DeliveryScene() {
         <path d="M-60 -76V-18M-30 -76V-18" stroke="#1E2329" strokeOpacity=".08" />
         <rect x="-96" y="-28" width="122" height="8" fill="#FDC101" />
         <rect x="-96" y="-78" width="122" height="3" rx="1.5" fill="#fff" />
-        <image href="/mark.png" x="-82" y="-68" width="32" height="26" />
+        <image href="/mark.svg" x="-82" y="-68" width="32" height="26" />
         <text x="-42" y="-48" fontSize="19" fontWeight="800" fill="#1E2329" fontFamily="sans-serif" letterSpacing="-.5">EBEE</text>
         <rect x="-99" y="-44" width="4" height="12" rx="1" fill="#1E2329" />
         <path d="M24 -16V-66H50Q57 -66 61 -59L75 -38Q77 -34 77 -30V-16Z" fill="#FDC101" />

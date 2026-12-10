@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://ebee.lk"),
   title: "Ebee · Household goods and appliances",
   description: "Ebee sells kitchenware, appliances, furniture, tools and everyday home goods to families in Sri Lanka.",
-  icons: { icon: "/mark.png", apple: "/logo-512.png" },
+  icons: { icon: "/icon.svg", apple: "/apple-icon.png" },
   openGraph: { title: "Ebee · Household retail in Sri Lanka", images: ["/share.jpg"] },
 };
 export const viewport: Viewport = { themeColor: "#E0E3E8" };
