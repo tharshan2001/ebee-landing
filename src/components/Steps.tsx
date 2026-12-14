@@ -83,24 +83,10 @@ export default function Steps() {
       gsap.set(".bar i", { scaleX: 1 / steps.length });
 
       const last = steps.length - 1;
-      // Measured from the step the scroll last rested on: a push of more than a tenth of a step moves on, less settles back.
-      let rest = 0;
-      const stepFor = (progress: number) => {
-        const x = progress * last;
-        return x > rest + 0.1 ? Math.ceil(x - 0.1) : x < rest - 0.1 ? Math.floor(x + 0.1) : rest;
-      };
       ScrollTrigger.create({ trigger: el, start: "top 55%", once: true, onEnter: () => { if (current === 0) art[0].play(); } });
       ScrollTrigger.create({
-        trigger: el, start: "top top", end: () => `+=${innerHeight * 0.7 * last}`, pin: true, anticipatePin: 1,
-        // Letting go anywhere in between glides on to that step.
-        snap: {
-          snapTo: (value) => stepFor(value) / last, directional: false, inertia: false,
-          duration: { min: 0.2, max: 0.4 }, delay: 0.05, ease: "power2.inOut",
-          onComplete: (self) => { rest = Math.round(self.progress * last); },
-        },
-        onLeave: () => { rest = last; },
-        onLeaveBack: () => { rest = 0; },
-        onUpdate: (self) => show(stepFor(self.progress)),
+        trigger: el, start: "top top", end: () => `+=${innerHeight * 0.5 * last}`, pin: true, anticipatePin: 1,
+        onUpdate: (self) => show(Math.round(self.progress * last)),
       });
     });
     return () => { gsap.killTweensOf(el.querySelectorAll(".step, .bar i")); mm.revert(); };
@@ -109,7 +95,6 @@ export default function Steps() {
   return (
     <section className="steps" id="work" ref={root}>
       <div className="steps-in">
-        <p className="eyebrow">How we work</p>
         <h2>{text("service_intro") || "From the first message to your doorstep."}</h2>
         <div className="steplist">
           {/* 1. Pick */}
