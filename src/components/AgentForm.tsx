@@ -26,7 +26,7 @@ function failure(status: number): string {
   if (status === 409) return 'We already have an application with this email address.'
   if (status === 429) return 'Too many attempts. Wait a few minutes, then send it again.'
   if (status === 400) return 'Some details were not accepted. Check them and send again.'
-  return 'Your application was not sent. Try again in a few minutes, or contact us.'
+  return 'Your application was not sent. Try again in a few minutes.'
 }
 
 export default function AgentForm() {

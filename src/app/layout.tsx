@@ -6,9 +6,9 @@ import "./globals.css";
 const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"], weight: ["600", "700", "800"] });
 const body = Instrument_Sans({ variable: "--font-body", subsets: ["latin"] });
 
-const DESCRIPTION = "Ebee sells kitchenware, appliances, furniture, tools and everyday home goods to families in Sri Lanka. Over 900 products, with prices in our online catalogue.";
+const DESCRIPTION = "Ebee sells kitchenware, appliances, furniture, tools and everyday home goods to families in Sri Lanka. Over 900 products, with prices in our online shop.";
 
-// Business facts for search engines. Add telephone and address once the real ones are known.
+// Business facts for search engines.
 const BUSINESS = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -18,6 +18,9 @@ const BUSINESS = {
   logo: "https://ebee.lk/logo-512.png",
   description: DESCRIPTION,
   areaServed: "LK",
+  telephone: ["+94768280335", "+94242228828"],
+  email: "ebeekismet@gmail.com",
+  address: { "@type": "PostalAddress", streetAddress: "503/7 Horowapoththana Road, Sinnaputhukulam", addressLocality: "Vavuniya", postalCode: "43000", addressCountry: "LK" },
   identifier: "PV 79205",
 };
 
