@@ -33,7 +33,7 @@ export default function Motion() {
       // Categories and photographs open like shutters.
       const open = (targets: string, trigger: string) =>
         gsap.fromTo(targets, { clipPath: "inset(100% 0% 0% 0% round 20px)" }, { clipPath: "inset(0% 0% 0% 0% round 20px)", duration: 1.1, ease: "power4.inOut", stagger: 0.1, scrollTrigger: once(trigger), clearProps: "clipPath" });
-      open(".strips > *", ".strips");
+      open(".range-list > *, .range-preview", ".range");
       open(".shot", ".shots");
 
       // Each photograph slides inside its frame, so the showroom has depth.

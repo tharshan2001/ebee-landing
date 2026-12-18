@@ -3,24 +3,52 @@ import { useState } from "react";
 import Image from "next/image";
 import { SHOP, CATEGORIES, img, productsOver } from "@/data/site";
 
-// Photo strips: one is open wide, the rest are narrow. Hover (or tap) opens another.
 export default function Categories() {
-  const [open, setOpen] = useState(0);
+  const [active, setActive] = useState(0);
+  const current = CATEGORIES[active];
+
   return (
     <section className="block" id="sell">
       <div className="head">
+        <p className="eyebrow">The range</p>
         <h2>Everything for the home, in one place.</h2>
         <p className="lead">Over {productsOver} products. Prices are in our online shop.</p>
       </div>
-      <div className="strips">
-        {CATEGORIES.map((c, i) => (
-          <a key={c.key} href={SHOP} className={`strip${open === i ? " open" : ""}`}
-            onMouseEnter={() => setOpen(i)} onFocus={() => setOpen(i)} onClick={(e) => { if (open !== i) { e.preventDefault(); setOpen(i); } }}>
-            <Image src={img(c.piece.id)} alt="" width={640} height={480} sizes="(max-width: 800px) 90vw, 40vw" />
-            <span className="strip-label">{c.title}</span>
-            <span className="strip-body"><b>{c.title}</b><span>{c.text}</span><em>See products and prices →</em></span>
-          </a>
-        ))}
+      <div className="range">
+        <div className="range-list" role="tablist" aria-label="Product ranges" aria-orientation="vertical">
+          {CATEGORIES.map((c, i) => (
+            <button
+              key={c.key}
+              type="button"
+              role="tab"
+              aria-selected={active === i}
+              aria-controls="range-preview"
+              id={`range-tab-${c.key}`}
+              className={`range-item${active === i ? " on" : ""}`}
+              onMouseEnter={() => setActive(i)}
+              onFocus={() => setActive(i)}
+              onClick={() => setActive(i)}
+            >
+              <span className="range-num">0{i + 1}</span>
+              <span className="range-name">{c.title}</span>
+              <span className="range-mark" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+        <a className="range-preview" id="range-preview" role="tabpanel" aria-labelledby={`range-tab-${current.key}`} href={SHOP}>
+          <div className="range-frame">
+            {CATEGORIES.map((c, i) => (
+              <div className={`range-shot${active === i ? " on" : ""}`} key={c.key} aria-hidden={active !== i}>
+                <Image src={img(c.piece.id)} alt={c.piece.name} width={900} height={900} sizes="(max-width: 860px) 92vw, 46vw" />
+              </div>
+            ))}
+          </div>
+          <div className="range-copy">
+            <p className="range-kicker"><span className="range-kicker-num">0{active + 1}</span><span className="range-kicker-rule" aria-hidden="true" /><span>{current.title}</span></p>
+            <p className="range-desc">{current.text}</p>
+            <span className="range-cta">See products and prices <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
       </div>
     </section>
   );
