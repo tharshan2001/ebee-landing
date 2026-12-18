@@ -168,7 +168,6 @@ export default function Steps() {
             </div>
           </div>
         </div>
-        <div className="bar" aria-hidden="true"><i /></div>
       </div>
     </section>
   );
