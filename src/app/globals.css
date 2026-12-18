@@ -149,6 +149,7 @@ footer b{color:var(--paper);font:800 22px var(--font-display)}footer .legal{flex
     .why{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.why>div{padding:22px 18px}
   .who{grid-template-columns:minmax(0,1fr)}.buzz{order:-1;justify-self:end;width:110px}
   .apply{grid-template-columns:minmax(0,1fr)}
+  .reach{grid-template-columns:minmax(0,1fr)}.place-foot{flex-direction:column;align-items:flex-start}
 }
 /* Phones: the whole hero on one screen, with the products in the middle and the buttons under the thumb. */
 @media (max-width:600px){
@@ -250,6 +251,13 @@ footer b{color:var(--paper);font:800 22px var(--font-display)}footer .legal{flex
 .ways a{flex:1;display:flex;align-items:center;gap:16px;min-height:72px;padding:14px 20px;background:#fff;border-radius:18px;color:var(--ink);text-decoration:none;font-weight:700;font-size:20px;transition:background .2s}
 .ways a:hover,.ways a:focus-visible{background:var(--accent)}
 .ways svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ways small{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:2px}
+.ways i{margin-left:auto;font-style:normal;color:var(--mut)}
+.place{display:grid;grid-template-rows:minmax(280px,1fr) auto;background:#fff;border-radius:22px;overflow:hidden}
+.place iframe{width:100%;height:100%;min-height:280px;border:0;filter:saturate(.2) contrast(1.02)}
+.place-foot{display:flex;align-items:end;justify-content:space-between;gap:20px;padding:18px 20px}.place-foot small{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px}.place-foot p{font-weight:700;max-width:24em}
+.btn.small{min-height:44px;padding:0 20px;font-size:14px}
+.note{margin-top:14px;color:var(--mut);font-size:14px;max-width:34em}
 .ways span{min-width:0;overflow-wrap:anywhere}
 .ways small,.place small{display:block;font-size:13px;font-weight:600;color:var(--mut)}
 .ways a:hover small{color:var(--ink)}

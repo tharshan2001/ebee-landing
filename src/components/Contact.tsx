@@ -14,6 +14,7 @@ export default function Contact() {
   return (
     <section className="block contact" id="contact">
       <div className="head">
+        <p className="eyebrow">Contact</p>
         <h2>{reachable ? text("contact_intro") : "Ordering and paying."}</h2>
       </div>
       {reachable && (

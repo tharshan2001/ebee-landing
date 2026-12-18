@@ -13,11 +13,14 @@ export default function Showroom() {
   return (
     <section className="block showroom" id="showroom">
       <div className="head">
+        <p className="eyebrow">The showroom</p>
         <h2>See it in Vavuniya.</h2>
       </div>
       <div className="shots">
         {PHOTOS.map(([file, alt]) => (
-          <span className="shot" key={file}><Image src={`/shop/${file}.webp`} alt={alt} width={640} height={480} /></span>
+          <figure className="shot" key={file}>
+            <Image src={`/shop/${file}.webp`} alt={alt} width={640} height={480} sizes="(max-width: 860px) 100vw, 33vw" />
+          </figure>
         ))}
       </div>
     </section>
