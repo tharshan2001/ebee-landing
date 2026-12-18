@@ -22,10 +22,19 @@ export default function Header() {
 
   useEffect(() => {
     lastY.current = window.scrollY;
+    const syncTone = () => {
+      const sections = Array.from(document.querySelectorAll<HTMLElement>("main section"));
+      const underBar = sections.find((section) => {
+        const rect = section.getBoundingClientRect();
+        return rect.top <= 1 && rect.bottom > 1;
+      });
+      setDark(underBar?.classList.contains("dark") ?? false);
+    };
     const onScroll = () => {
       const y = window.scrollY;
       const dy = y - lastY.current;
       lastY.current = y;
+      syncTone();
       if (Date.now() < lock.current) return;
       const bar = document.querySelector<HTMLElement>(".top");
       if (bar && bar.contains(document.activeElement)) { setHidden(false); return; }
@@ -34,9 +43,12 @@ export default function Header() {
     };
     const onHash = () => { lock.current = Date.now() + 700; setHidden(false); };
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", syncTone);
     window.addEventListener("hashchange", onHash);
+    syncTone();
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", syncTone);
       window.removeEventListener("hashchange", onHash);
     };
   }, []);
@@ -50,7 +62,6 @@ export default function Header() {
         if (!entry.isIntersecting) return;
         const id = entry.target.id;
         setActive(id);
-        setDark(entry.target.classList.contains("dark"));
       });
     }, { rootMargin: "-20% 0px -55% 0px", threshold: 0 });
     sections.forEach((s) => seen.observe(s));

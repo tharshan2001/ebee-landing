@@ -30,6 +30,10 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# visual QA artifacts
+/shots/
+/shots-reduced/
+
 # env files (can opt-in for committing if needed)
 .env*
 
