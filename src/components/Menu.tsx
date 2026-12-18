@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 // The header links on phones and tablets, where there is no room to show them in a row.
-export default function Menu({ links }: { links: [href: string, label: string][] }) {
+export default function Menu({ links, onNavigate }: { links: [href: string, label: string][]; onNavigate?: () => void }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -19,7 +19,7 @@ export default function Menu({ links }: { links: [href: string, label: string][]
         <i /><i /><i />
       </button>
       <nav id="menu-links" aria-label="Sections" hidden={!open}>
-        {links.map(([href, label]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}
+        {links.map(([href, label]) => <a key={href} href={href} onClick={() => { setOpen(false); onNavigate?.(); }}>{label}</a>)}
       </nav>
     </div>
   );
