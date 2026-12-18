@@ -8,7 +8,9 @@ import Lenis from "lenis";
 export default function SmoothScroll() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const fine = matchMedia("(hover: hover) and (pointer: fine)");
+    if (reduce.matches || !fine.matches) return;
     const lenis = new Lenis({ lerp: 0.14, anchors: true });
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);

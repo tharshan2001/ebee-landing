@@ -32,6 +32,9 @@ export default function Steps() {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const steps = q(".step");
+      const dots = q<HTMLElement>(".step-dot");
+      const count = el.querySelector<HTMLElement>(".step-count-now");
+      const fill = el.querySelector<HTMLElement>(".step-progress-fill");
       gsap.set(steps, { autoAlpha: 0 });
       gsap.set(steps[0], { autoAlpha: 1 });
 
@@ -69,7 +72,16 @@ export default function Steps() {
 
       // The scroll only chooses the step: the old one leaves, then the new one arrives and plays.
       let current = 0;
-      const show = (i: number) => {
+      const sync = (i: number, p: number) => {
+        if (count) count.textContent = `0${i + 1}`;
+        gsap.to(fill, { scaleX: Math.max(0.08, p), duration: 0.25, overwrite: true });
+        dots.forEach((dot, k) => {
+          dot.dataset.active = k === i ? "1" : "0";
+          dot.dataset.done = k < i ? "1" : "0";
+        });
+      };
+      const show = (i: number, p: number) => {
+        sync(i, p);
         if (i === current) return;
         const back = i < current;
         current = i;
@@ -77,25 +89,32 @@ export default function Steps() {
           if (k === i) gsap.fromTo(step, { y: back ? -24 : 24 }, { autoAlpha: 1, y: 0, duration: 0.3, delay: 0.15, overwrite: true });
           else gsap.to(step, { autoAlpha: 0, duration: 0.15, overwrite: true });
         });
-        gsap.to(".bar i", { scaleX: (i + 1) / steps.length, duration: 0.4, overwrite: true });
         art[i].restart();
       };
-      gsap.set(".bar i", { scaleX: 1 / steps.length });
+      sync(0, 0.08);
 
       const last = steps.length - 1;
       ScrollTrigger.create({ trigger: el, start: "top 55%", once: true, onEnter: () => { if (current === 0) art[0].play(); } });
       ScrollTrigger.create({
         trigger: el, start: "top top", end: () => `+=${innerHeight * 0.5 * last}`, pin: true, anticipatePin: 1,
-        onUpdate: (self) => show(Math.round(self.progress * last)),
+        onUpdate: (self) => show(Math.round(self.progress * last), self.progress),
       });
     });
-    return () => { gsap.killTweensOf(el.querySelectorAll(".step, .bar i")); mm.revert(); };
+    return () => { gsap.killTweensOf(el.querySelectorAll(".step, .step-progress-fill")); mm.revert(); };
   }, []);
 
   return (
     <section className="steps" id="work" ref={root}>
       <div className="steps-in">
-        <h2>{text("service_intro") || "From the first message to your doorstep."}</h2>
+        <div className="steps-top">
+          <p className="eyebrow">How it works</p>
+          <h2>{text("service_intro") || "From the first message to your doorstep."}</h2>
+          <div className="step-rail" aria-hidden="true">
+            <span className="step-count"><span className="step-count-now">01</span> / 04</span>
+            <div className="step-progress"><i className="step-progress-fill" /></div>
+            <div className="step-dots">{TITLES.map((t, i) => <span key={t} className="step-dot" data-active={i === 0 ? "1" : "0"}>{t}</span>)}</div>
+          </div>
+        </div>
         <div className="steplist">
           {/* 1. Pick */}
           <div className="step">
