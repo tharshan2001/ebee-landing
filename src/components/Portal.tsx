@@ -5,6 +5,7 @@ export default function Portal() {
   return (
     <section className="block duo flip" id="portal">
       <div className="head">
+        <p className="eyebrow">For agents</p>
         <h2>For Ebee agents: orders, customers and payouts.</h2>
         <ul className="facts">
           <li><b>Order for your customers</b>Fill a cart and choose who it is for.</li>
