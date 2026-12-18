@@ -167,7 +167,14 @@ footer b{color:var(--paper);font:800 22px var(--font-display)}footer .legal{flex
   .steps{min-height:0;padding:72px var(--gutter)}.steplist{gap:60px}.step{grid-area:auto;grid-template-columns:minmax(0,1fr);gap:22px}.step .num{font-size:72px}
   .vis{height:auto;min-height:250px;padding:16px}.bar,.cursor{display:none}
 }
-@media (prefers-reduced-motion:reduce){.range-shot,.range-mark,.range-item{transition:none}}
+@media (prefers-reduced-motion:reduce){.range-shot,.range-mark,.range-item,.top,.top>nav a:not(.btn)::after{transition:none}}
+@media (scripting:none){
+  .steps{min-height:0;padding:72px var(--gutter)}.steplist{gap:60px}.step{grid-area:auto;opacity:1 !important;transform:none !important;grid-template-columns:minmax(0,1fr);gap:22px}.step .num{font-size:72px}
+  .vis{height:auto;min-height:250px;padding:16px}.bar,.cursor,.step-rail{display:none}
+}
+@media (scripting:none) and (max-width:860px){
+  .top>nav{display:flex;flex-wrap:wrap;order:3;width:100%;gap:8px 16px;font-size:14px}.menu,.top .head-shop{display:none !important}.top{flex-wrap:wrap;padding:14px var(--gutter)}
+}
 
 /* One section, one screen. Spacing and type follow the screen height, so short screens still fit. */
 #sell,#about,#why,#contact,#agent{min-height:100svh;padding-top:calc(72px + 2svh);padding-bottom:3svh;align-content:center}
