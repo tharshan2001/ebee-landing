@@ -1,38 +1,40 @@
-import { SHOP } from "@/data/site";
-import Header from "@/components/Header";
-import Hero from "@/components/Hero";
-import Products from "@/components/Products";
+import { CONTACT, SHOP } from "@/data/site";
 import Shop from "@/components/Shop";
-import Steps from "@/components/Steps";
-import Why from "@/components/Why";
-import Agent from "@/components/Agent";
 import Showroom from "@/components/Showroom";
+import Portal from "@/components/Portal";
+import Hero from "@/components/Hero";
+import Motion from "@/components/Motion";
+import Header from "@/components/Header";
+import Categories from "@/components/Categories";
+import Steps from "@/components/Steps";
 import Contact from "@/components/Contact";
-import Faq from "@/components/Faq";
+import Why from "@/components/Why";
+import Who from "@/components/Who";
+import Agent from "@/components/Agent";
 
 export default function Home() {
   return (
-    <div id="top">
+    <>
       <a className="skip" href="#main">Skip to content</a>
       <Header />
       <main id="main">
         <Hero />
-        <Products />
+        <Categories />
         <Shop />
         <Steps />
+        <Who />
         <Why />
+        <Portal />
         <Agent />
         <Showroom />
         <Contact />
-        <Faq />
       </main>
       <footer>
-        <div className="row">
-          <a className="logo" href="#top">Ebee</a>
-          <nav aria-label="Footer"><a href={SHOP}>Shop online</a><a href="#work">How it works</a><a href="#agent">Become an agent</a><a href="#showroom">Showroom</a><a href="#contact">Contact</a></nav>
-        </div>
-        <p>Ebee is operated by Kismet Plus (Private) Limited · Company No. PV 79205 · <a href="/kismet-plus-certificate.pdf" target="_blank" rel="noopener">View certificate</a></p>
+        <b>Ebee</b>
+        <nav aria-label="Footer"><a href={SHOP}>Shop online</a><a href="#agent">Become an agent</a><a href="#about">Who we are</a><a href="#contact">{CONTACT.length ? "Contact" : "Questions"}</a></nav>
+        <p className="legal">Ebee is operated by Kismet Plus (Private) Limited · Company No. PV 79205 · <a href="/kismet-plus-certificate.pdf" target="_blank" rel="noopener">View certificate</a></p>
       </footer>
-    </div>
+      <Motion />
+    </>
   );
 }

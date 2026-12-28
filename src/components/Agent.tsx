@@ -1,15 +1,15 @@
-import content from "@/data/site";
+import { text } from "@/data/site";
 import AgentForm from "./AgentForm";
-import Points from "./Points";
 
 export default function Agent() {
   return (
-    <section className="duo" id="agent">
-      <div>
+    <section className="block split" id="agent">
+      <div className="head">
+        <p className="eyebrow">Become an agent</p>
         <h2>Take orders for Ebee in your own area.</h2>
-        <Points items={content.agents} />
+        <p className="lead">{text("agents_intro")}</p>
       </div>
-      <div className="card"><h3>Become an agent</h3><AgentForm /></div>
+      <div><AgentForm /></div>
     </section>
   );
 }
