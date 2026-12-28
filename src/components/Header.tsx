@@ -1,7 +1,6 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { AGENT_PORTAL } from "@/data/site";
 import HeaderShop from "./HeaderShop";
 import Menu from "./Menu";
 
@@ -91,7 +90,7 @@ export default function Header() {
       </nav>
       <div className="top-end">
         <HeaderShop />
-        <Menu links={[...LINKS, [AGENT_PORTAL, "Agent sign in"]]} onNavigate={() => { lock.current = Date.now() + 700; setHidden(false); }} />
+        <Menu links={LINKS} onNavigate={() => { lock.current = Date.now() + 700; setHidden(false); }} />
       </div>
     </header>
   );

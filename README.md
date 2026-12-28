@@ -13,7 +13,7 @@ Ebee is operated by Kismet Plus (Private) Limited, company no. PV 79205.
 | Shop online | Two screens of buy.ebee.lk and a link to it. |
 | How we work | Pick, Confirm, Deliver, Pay. The section pins and scrolling plays each step, on phones and laptops. |
 | Who we are, Why Ebee | Company facts. |
-| Agent portal | Sign-in link for existing agents (buy.ebee.lk/agent). |
+| Agent portal | What agents can do in their app. The sign-in link returns when the portal is live. |
 | Become an agent | Application form that posts to the Ebee backend. |
 | Showroom, Contact | Photos of the Vavuniya shop, phone, email, address, map and common questions. |
 | Footer | Operating company and a link to its certificate of incorporation. |

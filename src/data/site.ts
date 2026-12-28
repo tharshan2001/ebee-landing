@@ -6,7 +6,6 @@ const c = content as Record<string, string>;
 export const text = (k: string) => c[k] ?? "";
 
 export const SHOP = "https://buy.ebee.lk/";
-export const AGENT_PORTAL = "https://buy.ebee.lk/agent";
 export const productsOver: number = picks.productsOver;
 export const img = (id: string) => `/products/${id}.webp`;
 
