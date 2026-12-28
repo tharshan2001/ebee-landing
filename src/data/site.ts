@@ -1,42 +1,36 @@
 import content from "./content.json";
-import picks from "./picks.json";
 
-// Only confirmed facts are in content.json. Anything not there is simply not shown.
-const c = content as Record<string, string>;
-export const text = (k: string) => c[k] ?? "";
+// Only confirmed facts go in content.json. All page wording outside the section headings lives there.
+export default content;
 
 export const SHOP = "https://buy.ebee.lk/";
-export const AGENT_PORTAL = "https://buy.ebee.lk/agent";
-export const productsOver: number = picks.productsOver;
-export const img = (id: string) => `/products/${id}.webp`;
 
-export type Piece = { id: string; name: string; model?: "washer" | "fridge" | "tv" | "cookware" | "pump" | "drill" };
-const P = picks.categories;
-const H = picks.hero;
-
-// Products floating in the hero scene, each with its 3D model.
-export const HERO_PIECES: Piece[] = [
-  { ...P.appliances, model: "washer" }, { ...P.kitchen, model: "cookware" }, { ...P.tools, model: "pump" },
-  { ...H[0], model: "tv" }, { ...H[4], model: "drill" }, { ...H[1], model: "fridge" },
+export type Category = "kitchen" | "appliances" | "tools" | "furniture";
+export const CATEGORIES: { key: Category; label: string }[] = [
+  { key: "kitchen", label: "Kitchen" },
+  { key: "appliances", label: "Appliances" },
+  { key: "tools", label: "Tools and pumps" },
+  { key: "furniture", label: "Furniture" },
 ];
 
-export const CATEGORIES = [
-  { key: "kitchen", title: "Kitchen", text: text("group_2"), piece: P.kitchen },
-  { key: "appliances", title: "Appliances", text: text("group_1"), piece: P.appliances },
-  { key: "tools", title: "Tools and pumps", text: text("group_3"), piece: P.tools },
-  { key: "home", title: "Furniture and household", text: text("group_4"), piece: P.home },
+// Products from the shop, by their shop id. Prices are not kept here: the page reads them from the shop.
+// `tint` is the photo's own background colour, so it fills the card without a visible edge.
+export type Product = { id: string; name: string; category: Category; tint?: string; cover?: boolean };
+export const PRODUCTS: Product[] = [
+  { id: "8499382e-8ecf-43a3-b43e-39d929bd386e", name: "6-piece copper base cookware set", category: "kitchen" },
+  { id: "7fb83559-37a4-416f-a18d-87f6bd13b3ac", name: "Stainless steel hot pot, 2500ml", category: "kitchen" },
+  { id: "27fc77ef-3a97-47c2-83f8-5b5173ba95e1", name: "Innovex 7kg fully automatic washing machine", category: "appliances", tint: "#F7F7F7" },
+  { id: "0efc6749-935e-4689-8a12-0adf000fd884", name: "Double burner glass gas stove", category: "appliances" },
+  { id: "1febe0e5-f424-4483-867e-a436e83b5a23", name: "1-inch 1HP water pump", category: "tools", tint: "#F3F3F5" },
+  { id: "005aeacf-df38-43b6-b75c-e08114728769", name: "Garden hose, 3/4 inch, 100 feet", category: "tools" },
+  { id: "f959a202-987c-492a-99a2-0931e20c0ab8", name: "Heavy 3+2+1 sofa set", category: "furniture", cover: true },
+  { id: "90109898-4cc3-4135-a3f7-3d3f2d132088", name: "Almirah with dressing table", category: "furniture" },
 ];
-
-export const STEPS = [text("step1"), text("step2"), text("step3"), text("step4")];
-export const WHY = [1, 2, 3, 4].map((n) => ({ title: text(`why${n}_title`), text: text(`why${n}_text`) }));
-
-export const CONTACT = ([["Phone", "contact_phone"], ["Landline", "contact_landline"], ["Email", "contact_email"], ["Address", "contact_address"]] as const)
-  .map(([label, key]) => [label, text(key)] as const).filter(([, value]) => value);
-export const FAQ = [1, 2, 3, 4, 5].map((n) => ({ q: text(`faq${n}_q`), a: text(`faq${n}_a`) })).filter((f) => f.q && f.a);
 
 // The pin on the shop's Google Maps listing.
 const PIN = "8.7499039,80.5113349";
-export const MAP = text("contact_address")
-  ? { embed: `https://www.google.com/maps?q=${PIN}&z=16&output=embed`, directions: `https://www.google.com/maps/dir/?api=1&destination=${PIN}` }
-  : null;
-export const tel = (number: string) => `+94${number.replace(/\D/g, "").slice(1)}`;
+export const MAP = {
+  embed: `https://www.google.com/maps?q=${PIN}&z=16&output=embed`,
+  directions: `https://www.google.com/maps/dir/?api=1&destination=${PIN}`,
+};
+export const tel = (number: string) => `tel:+94${number.replace(/\D/g, "").slice(1)}`;
