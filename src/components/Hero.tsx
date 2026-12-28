@@ -1,28 +1,24 @@
-import Image from "next/image";
-import content, { SHOP } from "@/data/site";
+"use client";
+import dynamic from "next/dynamic";
+import { HERO_PIECES, SHOP, productsOver, text } from "@/data/site";
+
+const Showroom3D = dynamic(() => import("./Showroom3D"), { ssr: false });
 
 export default function Hero() {
   return (
-    <section className="hero">
-      <div>
-        <h1>{content.headline}</h1>
-        <p className="lead">{content.intro}</p>
+    <section className="hero" id="top">
+      <div className="hero-copy">
+        <p className="eyebrow">Ebee Sri Lanka</p>
+        <h1>{text("headline")}</h1>
+        <p className="sub">{text("intro")}</p>
         <div className="cta">
           <a className="btn" href={SHOP}>Shop now</a>
           <a className="btn ghost" href="#work">How it works</a>
         </div>
-        <ul className="facts">{content.facts.map((f) => <li key={f.title}><b>{f.title}</b>{f.text}</li>)}</ul>
+        <p className="count"><b>{productsOver}+</b> products, prices online</p>
       </div>
-      <div className="shot">
-        <Image src="/hero.webp" alt="A teal 3+2+1 sofa set in a bright living room" width={1200} height={900} preload />
-        <div className="proof">
-          <h2>Recorded at your door</h2>
-          <ul>
-            {content.proof.map((p) => (
-              <li key={p}><span className="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" /></svg></span>{p}</li>
-            ))}
-          </ul>
-        </div>
+      <div className="scene">
+        <Showroom3D pieces={HERO_PIECES} />
       </div>
     </section>
   );
